@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.html
+.env
+dados_grafo.json
+extracoes_brutas.json
+.claude/

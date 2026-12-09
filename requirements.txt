@@ -1,0 +1,6 @@
+streamlit==1.68.0
+anthropic==2.18.0
+requests==2.34.2
+networkx==3.7
+pyvis==0.3.2
+python-dotenv==1.2.4
