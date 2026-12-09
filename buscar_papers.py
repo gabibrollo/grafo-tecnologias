@@ -1,13 +1,15 @@
 """Teste de conexão com o OpenAlex: busca os papers mais citados de um tema."""
 
+import os
 import textwrap
 
 import requests
+from dotenv import load_dotenv
 
 # ---- Configuração (troque à vontade) ----
 TEMA = "carbon capture oil and gas"
-EMAIL = "gabriela.brollo@bip-group.com"  # e-mail do polite pool
 QUANTIDADE = 5
+EMAIL_PADRAO = "research@example.com"  # usado se OPENALEX_EMAIL não existir
 
 URL = "https://api.openalex.org/works"
 
@@ -24,6 +26,17 @@ def reconstruir_resumo(indice_invertido):
     return " ".join(palavra for _, palavra in pares)
 
 
+def email_polite_pool():
+    """E-mail do polite pool do OpenAlex, fora do código.
+
+    Vem de OPENALEX_EMAIL: localmente pelo .env; no deploy, o app copia de
+    st.secrets para o ambiente. Lido a cada busca (não na importação), para
+    pegar o valor dos secrets mesmo que o módulo tenha sido importado antes.
+    """
+    load_dotenv()
+    return os.environ.get("OPENALEX_EMAIL", "").strip() or EMAIL_PADRAO
+
+
 def buscar_papers(tema, quantidade):
     parametros = {
         # Busca só no título e no resumo (não no texto completo),
@@ -31,7 +44,7 @@ def buscar_papers(tema, quantidade):
         "filter": f"title_and_abstract.search:{tema}",
         "sort": "cited_by_count:desc",
         "per_page": quantidade,
-        "mailto": EMAIL,
+        "mailto": email_polite_pool(),
     }
     resposta = requests.get(URL, params=parametros, timeout=30)
     resposta.raise_for_status()  # gera erro se o status HTTP não for 2xx

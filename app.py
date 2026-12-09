@@ -12,22 +12,25 @@ from montar_grafo import analisar, gerar_html
 from montar_grafo_dados import ChaveAusente, processar
 
 
-def carregar_chave():
-    """No deploy, a chave vem de st.secrets; localmente, do .env.
+SEGREDOS = ("ANTHROPIC_API_KEY", "OPENALEX_EMAIL")
 
-    Se existir um secret ANTHROPIC_API_KEY, copiamos para o ambiente, que é
-    onde o pipeline procura a chave. Sem secrets (uso local), não faz nada
-    e o pipeline lê o .env.
+
+def carregar_segredos():
+    """No deploy, os valores vêm de st.secrets; localmente, do .env.
+
+    Cada secret existente é copiado para o ambiente, que é onde o pipeline
+    procura. Sem secrets (uso local), não faz nada e o pipeline lê o .env.
     """
-    try:
-        chave = st.secrets["ANTHROPIC_API_KEY"]
-    except Exception:  # sem arquivo de secrets: uso local com .env
-        return
-    os.environ["ANTHROPIC_API_KEY"] = chave
+    for nome in SEGREDOS:
+        try:
+            valor = st.secrets[nome]
+        except Exception:  # sem arquivo de secrets ou sem esse item
+            continue
+        os.environ[nome] = str(valor)
 
 
 st.set_page_config(page_title="Grafo de tecnologias", layout="wide")
-carregar_chave()
+carregar_segredos()
 
 st.title("Grafo de tecnologias a partir da literatura acadêmica")
 st.markdown(
