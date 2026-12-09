@@ -39,8 +39,10 @@ st.markdown(
 
 col_tema, col_n = st.columns([3, 1])
 tema = col_tema.text_input("Tema", value="carbon capture oil and gas")
-n_papers = col_n.number_input("Nº de papers", min_value=5, max_value=200,
-                              value=40, step=5)
+MAX_PAPERS = 50  # app público sem senha: limita o custo por geração
+n_papers = col_n.number_input("Nº de papers", min_value=5, max_value=MAX_PAPERS,
+                              value=40, step=5,
+                              help=f"Máximo de {MAX_PAPERS} papers por geração.")
 st.caption("Papers já processados ficam em cache e não são cobrados de novo.")
 
 if st.button("Gerar grafo", type="primary", disabled=not tema.strip()):
@@ -52,7 +54,8 @@ if st.button("Gerar grafo", type="primary", disabled=not tema.strip()):
                        text=f"Paper {i} de {total} ({origem}): {paper['titulo'][:80]}")
 
     try:
-        dados, est = processar(tema.strip(), int(n_papers), ao_progredir)
+        n = min(int(n_papers), MAX_PAPERS)  # garante o teto também no servidor
+        dados, est = processar(tema.strip(), n, ao_progredir)
     except requests.RequestException as erro:
         st.error(f"Erro ao consultar o OpenAlex: {erro}")
         st.stop()
